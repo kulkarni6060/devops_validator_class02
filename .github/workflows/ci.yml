@@ -17,3 +17,28 @@ jobs:
           .venv/bin/python -m unittest discover -s tests -v
           echo "Variable: ${{ vars.DOCKERHUB_USERNAME }}"
           echo "Secret : ${{ secrets.DOCKERHUB_TOKEN }}"
+  deploy:
+    needs: test # runs only if the test job succeeds
+    if: github.event_name == 'push' # publish from main only, not from pull requests
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/epita-flask:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image tagged with the commit hash
+        run: docker build -t "$IMAGE" .
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Push image
+        run: docker push "$IMAGE"
+      - name: Pull image and echo digest
+        run: |
+          docker image rm "$IMAGE"
+          docker pull "$IMAGE"
+          DIGEST=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          echo "Image:  $IMAGE"
+          echo "Digest: $DIGEST"
+          echo "**Image digest:** \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
