@@ -1,0 +1,4 @@
+﻿"Finding","Severity","Decision","Reason","Owner","NextAction"
+"SYNTHETIC-1 (HTTP parser)","critical","FIX NOW","Reachable through public requests and a patch is available","Application owner","Upgrade, rebuild, rerun tests and scan within 24 hours"
+"SYNTHETIC-2 (build-only compiler)","high","NOT URGENT - not in the runtime image","No compiler in the running image, so it cannot be used there; build stage still affected","Build/CI owner","Update the build image within 30 days"
+"SYNTHETIC-3 (optional library)","medium","INVESTIGATE - do not ignore","No patch yet and reachability unknown; unknown is not safe","Library's feature owner","Check within 7 days whether our code uses it; remove or disable it"

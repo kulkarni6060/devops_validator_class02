@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "class05-*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Compose security rules
+        run: python3 scripts/check_security.py compose.yaml
+
+  app-works:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate throwaway passwords
+        run: |
+          echo "DB_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          echo "MYSQL_ROOT_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - name: Build image
+        run: docker compose build web
+      - name: Unit tests inside the image
+        run: >
+          docker run --rm -v "$PWD/tests:/app/tests:ro" epita-flask:development
+          python -m unittest discover -s tests -v
+      - name: Start the hardened stack
+        run: docker compose up -d --wait --wait-timeout 180
+      - name: Endpoints respond
+        run: |
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/health
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/db-time | grep database_time
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose logs --tail 50

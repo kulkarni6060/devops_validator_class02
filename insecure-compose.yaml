@@ -1,0 +1,14 @@
+# Review fixture ONLY. Do not run it. Compare with compose.yaml.
+services:
+  web:
+    image: epita-flask:v1
+    user: "0"
+    privileged: true
+    environment:
+      DB_PASSWORD: committed-classroom-example
+    ports: ["8000:8000"]
+  db:
+    image: mysql:8.4
+    ports: ["3306:3306"]
+    environment:
+      MYSQL_ROOT_PASSWORD: committed-classroom-example

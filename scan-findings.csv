@@ -1,0 +1,4 @@
+finding,component,severity,exercise_context
+SYNTHETIC-1,HTTP parser,critical,Reachable through public requests; patched version available
+SYNTHETIC-2,build-only compiler,high,Reported in build stage; investigate whether present in runtime image
+SYNTHETIC-3,optional library,medium,No patch yet; reachability unknown; owner must investigate
