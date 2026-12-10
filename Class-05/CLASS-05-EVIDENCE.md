@@ -6,8 +6,8 @@
 | 2a | Before/after hardening | [Section 2](#2-hardening-and-trade-offs), [fixture vs hardened](task2a-before-after-hardening.png), [fix commit](task2b-fix-commit-diff.png) |
 | 2b | App healthy under those controls | [terminal](task2c-app-healthy-hardened.png), [browser](task2d-browser-db-time.png) |
 | 3 | Three findings triaged | [Section 3](#3-scan-triage), [screenshot](task3-scan-triage.png) |
-| 4a | CI fails on the unsafe file | [Run 48514158858](https://github.com/kulkarni6060/devops_validator_class02/actions/runs/48514158858), [screenshot](task4a-ci-failing-run.png) |
-| 4b | CI passes after the fix | [Run 48514410820](https://github.com/kulkarni6060/devops_validator_class02/actions/runs/48514410820), [screenshot](task4b-ci-passing-run.png) |
+| 4a | CI fails on the unsafe file | [Run 48527802306](https://github.com/kulkarni6060/devops_validator_class02/actions/runs/48527802306), [screenshot](task4a-ci-failing-run.png) |
+| 4b | CI passes after the fix | [Run 48528037106](https://github.com/kulkarni6060/devops_validator_class02/actions/runs/48528037106), [screenshot](task4b-ci-passing-run.png) |
 
 Images named `terminal` are captures of a real PowerShell window. Other command-output images, and the triage image, are rendered from saved text. Browser and GitHub images are direct page captures.
 
@@ -83,8 +83,8 @@ Severity alone did not set the order: reachability, available fixes and presence
 
 ## 4. Red to green CI
 
-1. Commit `5eb8b65` added a check that enforces the rules above while `compose.yaml` still broke eight of them. **The run failed**: `security-check` exited with code 1 and listed each broken rule. `app-works` passed, so the app itself was not the cause.
-2. Commit `9850eaa` hardened `compose.yaml` and stopped tracking `.env`. **The run passed**: both jobs succeeded. The check was not changed between the runs.
+1. Commit `6fa1cc4` added a check that enforces the rules above while `compose.yaml` still broke eight of them. **The run failed**: `security-check` exited with code 1 and listed each broken rule. `app-works` passed, so the app itself was not the cause.
+2. Commit `f4a71e7` hardened `compose.yaml` and stopped tracking `.env`. **The run passed**: both jobs succeeded. The check was not changed between the runs.
 
 **Task 4 terminal output: check fails before the fix**
 
