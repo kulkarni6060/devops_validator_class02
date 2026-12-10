@@ -14,3 +14,27 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
           .venv/bin/python -m unittest discover -s tests -v
+  publish:
+    needs: test
+    # Secrets are not available to pull requests from forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    env:
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/epita-flask
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Log in to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ]; then echo "::error::Variable DOCKERHUB_USERNAME is missing"; exit 1; fi
+          if [ -z "$DOCKERHUB_TOKEN" ]; then echo "::error::Secret DOCKERHUB_TOKEN is missing"; exit 1; fi
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+      - name: Build image
+        run: docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+      - name: Push image (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
